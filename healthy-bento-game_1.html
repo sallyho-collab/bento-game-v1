@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>健康選便當挑戰！</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+  :root {
+    --green: #2D7A4F;
+    --green-light: #E8F5EE;
+    --green-mid: #5DB87E;
+    --orange: #F5A623;
+    --orange-light: #FFF4E0;
+    --red: #E8504A;
+    --red-light: #FDE8E7;
+    --blue: #3B82C4;
+    --bg: #FFFDF6;
+    --card: #FFFFFF;
+    --text: #1A1A1A;
+    --muted: #6B7280;
+    --border: #E5E7EB;
+    --shadow: 0 2px 8px rgba(0,0,0,0.08);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 680px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; flex-direction: column; flex: 1; }
+  .screen.active { display: flex; }
+
+  /* ─── HOME ─── */
+  #home {
+    background: linear-gradient(160deg, #EDFAF2 0%, #FFF8EC 50%, #FFFDF6 100%);
+    padding: 48px 24px 32px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .home-badge {
+    background: var(--green);
+    color: white;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 6px 16px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+    display: inline-block;
+  }
+
+  .home-title {
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1.15;
+    margin-bottom: 8px;
+  }
+
+  .home-title span {
+    color: var(--orange);
+  }
+
+  .home-sub {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .poem-card {
+    background: white;
+    border: 1.5px solid var(--green-light);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    font-size: 13px;
+    color: var(--green);
+    line-height: 2;
+    margin: 16px 0 32px;
+    width: 100%;
+    max-width: 420px;
+    text-align: left;
+  }
+
+  .poem-card p { margin: 0; }
+
+  .choose-label {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .char-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .char-card:hover {
+    border-color: var(--green);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(45,122,79,0.15);
+  }
+
+  .char-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+  }
+
+  .char-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+  }
+
+  .char-desc {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* ─── GAME HEADER ─── */
+  .game-header {
+    background: white;
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .back-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+    font-family: inherit;
+  }
+
+  .back-btn:hover { color: var(--text); }
+
+  .char-tag {
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    background: var(--green);
+    padding: 4px 12px;
+    border-radius: 100px;
+  }
+
+  /* Progress nav */
+  .progress-nav {
+    display: flex;
+    gap: 6px;
+  }
+
+  .prog-step {
+    flex: 1;
+    height: 6px;
+    border-radius: 100px;
+    background: var(--border);
+    transition: background 0.3s;
+    position: relative;
+    cursor: default;
+  }
+
+  .prog-step.done { background: var(--green); }
+  .prog-step.current { background: var(--orange); }
+
+  .prog-labels {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .prog-label {
+    flex: 1;
+    font-size: 10px;
+    text-align: center;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .prog-label.done { color: var(--green); }
+  .prog-label.current { color: var(--orange); font-weight: 700; }
+
+  /* ─── QUESTION SCREEN ─── */
+  #question {
+    padding: 0;
+    flex-direction: column;
+  }
+
+  .question-body {
+    padding: 20px 20px 100px;
+    flex: 1;
+  }
+
+  .hint-box {
+    background: var(--green-light);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--green);
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .question-prompt {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+
+  .tray-display {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+  }
+
+  .tray-title {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+
+  .tray-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 32px;
+  }
+
+  .tray-item {
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 100px;
+    border: 1.5px solid var(--green-mid);
+    animation: popIn 0.3s ease;
+  }
+
+  .tray-item.empty-slot {
+    background: var(--bg);
+    color: var(--border);
+    border: 1.5px dashed var(--border);
+    font-size: 11px;
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Options */
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-btn {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--green);
+    background: var(--green-light);
+    transform: translateX(3px);
+  }
+
+  .option-btn:disabled { cursor: default; }
+
+  .option-btn.correct {
+    border-color: var(--green);
+    background: var(--green-light);
+    animation: shakeRight 0.5s ease;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: var(--red-light);
+    color: var(--red);
+    animation: shakeWrong 0.4s ease;
+  }
+
+  .option-btn.dimmed {
+    opacity: 0.4;
+  }
+
+  @keyframes shakeRight {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(6px); }
+    40% { transform: translateX(-3px); }
+    60% { transform: translateX(5px); }
+    80% { transform: translateX(-2px); }
+  }
+
+  @keyframes shakeWrong {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  .option-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .option-btn.correct .option-icon {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+  }
+
+  .option-btn.wrong .option-icon {
+    background: var(--red);
+    border-color: var(--red);
+    color: white;
+  }
+
+  /* Feedback overlay */
+  .feedback-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 680px;
+    padding: 16px 20px;
+    z-index: 20;
+    display: none;
+  }
+
+  .feedback-bar.active { display: block; }
+
+  .feedback-correct {
+    background: var(--green);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .feedback-wrong {
+    background: #C0392B;
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .feedback-text {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .feedback-text small {
+    display: block;
+    font-size: 12px;
+    font-weight: 400;
+    opacity: 0.9;
+    margin-top: 4px;
+  }
+
+  .next-btn {
+    background: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s;
+  }
+
+  .feedback-correct .next-btn { color: var(--green); }
+  .feedback-wrong .next-btn { color: #C0392B; }
+  .next-btn:hover { opacity: 0.9; }
+
+  /* ─── RESULT ─── */
+  #result {
+    padding: 32px 20px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .result-trophy {
+    font-size: 64px;
+    margin-bottom: 8px;
+    animation: bounce 0.6s ease;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: scale(1); }
+    40% { transform: scale(1.2); }
+    70% { transform: scale(0.95); }
+  }
+
+  .result-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--green);
+    margin-bottom: 6px;
+  }
+
+  .result-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+
+  .bento-display {
+    background: white;
+    border: 2px solid var(--green);
+    border-radius: 20px;
+    padding: 20px;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto 28px;
+  }
+
+  .bento-header {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 14px;
+    text-align: left;
+  }
+
+  .bento-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .bento-item:last-child { border-bottom: none; }
+
+  .bento-emoji {
+    font-size: 24px;
+    width: 36px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .bento-item-info { flex: 1; }
+
+  .bento-item-cat {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .bento-item-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 1px;
+  }
+
+  .bento-check {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--green);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .nutrition-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto 28px;
+  }
+
+  .nutrition-card {
+    background: white;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 10px;
+    text-align: center;
+  }
+
+  .nutrition-value {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .nutrition-unit {
+    font-size: 18px;
+    font-weight: 400;
+  }
+
+  .nutrition-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .play-again-btn {
+    background: var(--green);
+    color: white;
+    border: none;
+    border-radius: var(--radius);
+    padding: 14px 32px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    margin-top: 8px;
+  }
+
+  .play-again-btn:hover { opacity: 0.9; }
+
+  /* ─── ANIMATIONS ─── */
+  .fade-in {
+    animation: fadeIn 0.35s ease forwards;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HOME SCREEN -->
+  <div id="home" class="screen active">
+    <div class="home-badge">🥗 均衡飲食互動遊戲</div>
+    <h1 class="home-title">健康<span>選</span>便當<br>挑戰！</h1>
+    <p class="home-sub">學習如何幫自己打出最均衡的一餐</p>
+    <div class="poem-card">
+      <p>打菜打飯細思量，主食吃滿一碗飯</p>
+      <p>肉類份量應恰當，豆魚蛋肉一樣好</p>
+      <p>副菜一個打菜瓢，青菜一瓢再一瓢</p>
+      <p>定量打菜恰恰好，均衡飲食好度量</p>
+    </div>
+    <p class="choose-label">選擇你的角色開始挑戰！</p>
+    <div class="char-grid">
+      <div class="char-card" onclick="startGame('junior')">
+        <div class="char-avatar" style="background:#E8F5EE;">🧑</div>
+        <div class="char-name">阿力</div>
+        <div class="char-desc">國中一年級</div>
+      </div>
+      <div class="char-card" onclick="startGame('senior_male')">
+        <div class="char-avatar" style="background:#EEF4FF;">👦</div>
+        <div class="char-name">阿平</div>
+        <div class="char-desc">高二男學生</div>
+      </div>
+      <div class="char-card" onclick="startGame('senior_female')">
+        <div class="char-avatar" style="background:#FFF0F5;">👧</div>
+        <div class="char-name">阿美</div>
+        <div class="char-desc">高一女學生</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION SCREEN -->
+  <div id="question" class="screen">
+    <div class="game-header">
+      <div class="header-top">
+        <button class="back-btn" onclick="goHome()">← 返回首頁</button>
+        <span class="char-tag" id="charTag">國中生</span>
+      </div>
+      <div class="progress-nav" id="progressNav"></div>
+      <div class="prog-labels" id="progressLabels"></div>
+    </div>
+    <div class="question-body fade-in" id="questionBody">
+      <div class="hint-box" id="hintBox"></div>
+      <div class="question-prompt" id="questionPrompt"></div>
+      <div class="tray-display">
+        <div class="tray-title">🍱 我的便當</div>
+        <div class="tray-items" id="trayItems"></div>
+      </div>
+      <div class="options-grid" id="optionsGrid"></div>
+    </div>
+    <div class="feedback-bar" id="feedbackBar">
+      <div id="feedbackInner"></div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result" class="screen">
+    <div class="result-trophy">🏆</div>
+    <h2 class="result-title">便當選好了！</h2>
+    <p class="result-sub" id="resultSub"></p>
+    <div class="bento-display">
+      <div class="bento-header">🍱 你選出的均衡便當</div>
+      <div id="bentoItems"></div>
+    </div>
+    <div class="nutrition-grid" id="nutritionGrid"></div>
+    <button class="play-again-btn" onclick="goHome()">再玩一次 ↺</button>
+  </div>
+
+</div>
+
+<script>
+const LABELS = ['主菜', '副菜A', '副菜B', '青菜', '主食'];
+const EMOJIS = ['🍗', '🥘', '🥗', '🥦', '🍚'];
+const ALPHA = ['A', 'B', 'C', 'D', 'E'];
+
+const GAMES = {
+  junior: {
+    charName: '阿力（國中一年級）',
+    tag: '國中生 阿力',
+    questions: [
+      {
+        hint: '豆魚蛋肉類提供建構組織所需的蛋白質，攝取充足更能維持身體的免疫力！',
+        prompt: '請選出適合阿力（國中一年級）的主菜份量',
+        options: ['烤棒棒腿 1 支', '烤大雞腿 1 支', '芹菜炒干絲 1 瓢', '鮮菇豆腐 1 瓢', '蘿蔔燒肉 2 瓢'],
+        correct: 0,
+        wrongNote: '份量不符合國中生的建議攝取量，正確是「烤棒棒腿 1 支」'
+      },
+      {
+        hint: '副菜含有蔬菜類（含洋蔥或菇類）與豆、蛋、肉類，可增加食材種類提升健康！',
+        prompt: '請選出適合阿力（國中一年級）的副菜A份量',
+        options: ['炒紅絲高麗菜 1 瓢', '烤大雞腿 1 支', '蘿蔔燒肉 2 瓢', '蒸蛋 1 瓢', '回鍋肉 1 瓢'],
+        correct: 4,
+        wrongNote: '這個選項不適合喔！副菜A應選「回鍋肉 1 瓢」'
+      },
+      {
+        hint: '副菜含有蔬菜類（含洋蔥或菇類）與豆、蛋、肉類，可增加食材種類提升健康！',
+        prompt: '請選出適合阿力（國中一年級）的副菜B份量',
+        options: ['炒紅絲高麗菜 1 瓢', '家常油腐 1 瓢', '蘿蔔燒肉 2 瓢', '炒菠菜 1 瓢', '芹菜炒干絲 1 瓢'],
+        correct: 3,
+        wrongNote: '這個選項不適合喔！副菜B應選「炒菠菜 1 瓢」'
+      },
+      {
+        hint: '青菜可選擇多樣種類，增加維生素、礦物質與膳食纖維，增加元氣！',
+        prompt: '請選出適合阿力（國中一年級）的青菜份量',
+        options: ['高麗菜 1 碗', '炒雙色花椰菜 1 平瓢', '焗烤馬鈴薯', '三色炒蛋 1 瓢', '油菜 1 瓢'],
+        correct: 1,
+        wrongNote: '這個不是青菜喔！正確答案是「炒雙色花椰菜 1 平瓢」'
+      },
+      {
+        hint: '飯可選擇全榖雜糧，增加維生素、礦物質與膳食纖維，增加元氣！',
+        prompt: '請選出適合阿力（國中一年級）的飯量',
+        options: ['炒麵 1 碗', '義大利麵 1 碗', '地瓜飯 1 又 3/8 碗', '雜糧飯 1 碗', '地瓜飯 1 又 1/4 碗'],
+        correct: 2,
+        wrongNote: '份量不對喔！正確是「地瓜飯 1 又 3/8 碗」'
+      }
+    ],
+    result: {
+      grain: '5.5～6.5', protein: '2.5', veg: '2',
+      sub: '這是適合阿力（國中一年級）的均衡便當組合！'
+    }
+  },
+  senior_male: {
+    charName: '阿平（高二男學生）',
+    tag: '高中男生 阿平',
+    questions: [
+      {
+        hint: '豆魚蛋肉類提供建構組織所需的蛋白質，攝取充足更能維持身體的免疫力！',
+        prompt: '請選出適合阿平（高二男學生）的主菜份量',
+        options: ['豬排 1 片', '烤大雞腿 1 支', '烤棒棒腿 1 支', '蒸蛋 1 瓢', '芹菜炒干絲 1 瓢'],
+        correct: 2,
+        wrongNote: '份量不符合高中男生的建議量，正確是「烤棒棒腿 1 支」'
+      },
+      {
+        hint: '副菜含有蔬菜類（含洋蔥或菇類）與豆、蛋、肉類，可增加食材種類提升健康！',
+        prompt: '請選出適合阿平（高二男學生）的副菜A份量',
+        options: ['炸雞排 1 片', '蘿蔔燒肉 2 瓢', '家常油腐 1 瓢', '炒菠菜 1 瓢', '鮮菇豆腐 1 瓢'],
+        correct: 4,
+        wrongNote: '這個選項不適合！副菜A應選「鮮菇豆腐 1 瓢」'
+      },
+      {
+        hint: '副菜可含有全榖根莖類、蔬菜類與豆、蛋、肉類，選擇時宜注意整體份量搭配，增加食材種類提升健康！',
+        prompt: '請選出適合阿平（高二男學生）的副菜B份量',
+        options: ['三色炒蛋 1 瓢', '麻婆豆腐 1 瓢', '炒菠菜 1 瓢', '清炒絲瓜', '烤大雞腿 1 支'],
+        correct: 0,
+        wrongNote: '這個選項不適合！副菜B應選「三色炒蛋 1 瓢」'
+      },
+      {
+        hint: '青菜可選擇多樣種類，增加維生素、礦物質與膳食纖維，增加元氣！',
+        prompt: '請選出適合阿平（高二男學生）的青菜份量',
+        options: ['高麗菜 1 碗', '炒雙色花椰菜 1 平瓢', '焗烤馬鈴薯', '三色炒蛋', '油菜尖尖 1 瓢'],
+        correct: 0,
+        wrongNote: '不太對喔！青菜應選「高麗菜 1 碗」'
+      },
+      {
+        hint: '飯可選擇全榖雜糧，增加維生素、礦物質與膳食纖維，增加元氣！',
+        prompt: '請選出適合阿平（高二男學生）的飯量',
+        options: ['炒麵 1 碗', '義大利麵 1 碗', '雜糧飯 1 碗', '雜糧飯 1 又 3/4 碗', '地瓜飯 1 又 1/4 碗'],
+        correct: 3,
+        wrongNote: '份量不對喔！正確是「雜糧飯 1 又 3/4 碗」'
+      }
+    ],
+    result: {
+      grain: '6.5～7.5', protein: '3', veg: '2.5',
+      sub: '這是適合阿平（高二男學生）的均衡便當組合！'
+    }
+  },
+  senior_female: {
+    charName: '阿美（高一女學生）',
+    tag: '高中女生 阿美',
+    questions: [
+      {
+        hint: '豆魚蛋肉類提供建構組織所需的蛋白質，攝取充足更能維持身體的免疫力！',
+        prompt: '請選出適合阿美（高一女學生）的主菜份量',
+        options: ['蘿蔔燒肉 2 瓢', '烤大雞腿 1 支', '烤棒棒腿 1 支', '烤馬加魚 1 片', '芹菜炒干絲 1 瓢'],
+        correct: 2,
+        wrongNote: '份量不符合高中女生的建議量，正確是「烤棒棒腿 1 支」'
+      },
+      {
+        hint: '副菜含有蔬菜類（含洋蔥或菇類）與豆、蛋、肉類，可增加食材種類提升健康！',
+        prompt: '請選出適合阿美（高一女學生）的副菜A份量',
+        options: ['高麗菜 1 碗', '芹菜炒干絲 1 瓢', '蘿蔔燒肉 2 瓢', '炒雙色花椰菜 1 瓢', '回鍋肉 1 瓢'],
+        correct: 1,
+        wrongNote: '這個選項不適合！副菜A應選「芹菜炒干絲 1 瓢」'
+      },
+      {
+        hint: '副菜含有蔬菜類（含洋蔥或菇類）與豆、蛋、肉類，可增加食材種類提升健康！',
+        prompt: '請選出適合阿美（高一女學生）的副菜B份量',
+        options: ['香菇肉燥 2 匙', '家常豆腐 1 瓢', '回鍋肉 1 瓢', '紅燒肉 2 匙', '烤大雞腿 1 支'],
+        correct: 2,
+        wrongNote: '這個選項不適合！副菜B應選「回鍋肉 1 瓢」'
+      },
+      {
+        hint: '青菜可選擇多樣種類，增加維生素、礦物質與膳食纖維，增加元氣！',
+        prompt: '請選出適合阿美（高一女學生）的青菜份量',
+        options: ['高麗菜 1 碗', '回鍋肉 1 瓢', '焗烤馬鈴薯', '炒雙色花椰菜 1 瓢', '油菜尖尖 1 瓢'],
+        correct: 4,
+        wrongNote: '不太對喔！青菜應選「油菜尖尖 1 瓢」'
+      },
+      {
+        hint: '飯可選擇全榖雜糧，增加維生素、礦物質與膳食纖維，增加元氣！',
+        prompt: '請選出適合阿美（高一女學生）的飯量',
+        options: ['炒麵 1 碗', '義大利麵 1 碗', '雜糧飯 1 碗', '雜糧飯 1 又 1/8 碗', '雜糧飯 1 又 5/8 碗'],
+        correct: 3,
+        wrongNote: '份量不對喔！正確是「雜糧飯 1 又 1/8 碗」'
+      }
+    ],
+    result: {
+      grain: '4.5～5.5', protein: '2.5', veg: '2',
+      sub: '這是適合阿美（高一女學生）的均衡便當組合！'
+    }
+  }
+};
+
+let currentGame = null;
+let currentQ = 0;
+let answered = false;
+let selectedItems = [];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  showScreen('home');
+}
+
+function startGame(charKey) {
+  currentGame = GAMES[charKey];
+  currentQ = 0;
+  answered = false;
+  selectedItems = [];
+  document.getElementById('charTag').textContent = currentGame.tag;
+  renderQuestion();
+  showScreen('question');
+}
+
+function renderProgress() {
+  const nav = document.getElementById('progressNav');
+  const labels = document.getElementById('progressLabels');
+  nav.innerHTML = '';
+  labels.innerHTML = '';
+  LABELS.forEach((lbl, i) => {
+    const step = document.createElement('div');
+    step.className = 'prog-step' + (i < currentQ ? ' done' : i === currentQ ? ' current' : '');
+    nav.appendChild(step);
+
+    const label = document.createElement('div');
+    label.className = 'prog-label' + (i < currentQ ? ' done' : i === currentQ ? ' current' : '');
+    label.textContent = lbl;
+    labels.appendChild(label);
+  });
+}
+
+function renderTray() {
+  const tray = document.getElementById('trayItems');
+  tray.innerHTML = '';
+  selectedItems.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'tray-item';
+    div.textContent = EMOJIS[i] + ' ' + item;
+    tray.appendChild(div);
+  });
+  // Show empty slots for remaining
+  for (let i = selectedItems.length; i < 5; i++) {
+    const div = document.createElement('div');
+    div.className = 'tray-item empty-slot';
+    div.textContent = LABELS[i] + '…';
+    tray.appendChild(div);
+  }
+}
+
+function renderQuestion() {
+  const q = currentGame.questions[currentQ];
+  answered = false;
+
+  renderProgress();
+  renderTray();
+
+  document.getElementById('hintBox').textContent = q.hint;
+  document.getElementById('questionPrompt').textContent = q.prompt;
+  document.getElementById('feedbackBar').classList.remove('active');
+
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-icon">${ALPHA[i]}</span>${opt}`;
+    btn.onclick = () => handleAnswer(i, btn, q);
+    grid.appendChild(btn);
+  });
+
+  // Scroll to top of body
+  document.getElementById('questionBody').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function handleAnswer(idx, btn, q) {
+  if (answered) return;
+  answered = true;
+
+  const isCorrect = idx === q.correct;
+  const allBtns = document.querySelectorAll('.option-btn');
+
+  allBtns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correct) {
+      b.classList.add('correct');
+    } else if (i === idx && !isCorrect) {
+      b.classList.add('wrong');
+    } else {
+      b.classList.add('dimmed');
+    }
+  });
+
+  showFeedback(isCorrect, q, idx);
+}
+
+function showFeedback(isCorrect, q, idx) {
+  const bar = document.getElementById('feedbackBar');
+  const inner = document.getElementById('feedbackInner');
+  const correctAnswer = q.options[q.correct];
+
+  if (isCorrect) {
+    inner.innerHTML = `
+      <div class="feedback-correct">
+        <div class="feedback-text">
+          ✅ 答對了！
+          <small>「${correctAnswer}」是正確的選擇！</small>
+        </div>
+        <button class="next-btn" onclick="nextQuestion()">
+          ${currentQ < 4 ? '下一題 →' : '查看結果 🎉'}
+        </button>
+      </div>
+    `;
+  } else {
+    inner.innerHTML = `
+      <div class="feedback-wrong">
+        <div class="feedback-text">
+          ❌ 再想想！
+          <small>${q.wrongNote}</small>
+        </div>
+        <button class="next-btn" onclick="nextQuestion()">
+          ${currentQ < 4 ? '下一題 →' : '查看結果 🎉'}
+        </button>
+      </div>
+    `;
+  }
+
+  bar.classList.add('active');
+
+  // Add to tray with correct answer
+  selectedItems.push(correctAnswer);
+  renderTray();
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= 5) {
+    showResult();
+  } else {
+    document.getElementById('feedbackBar').classList.remove('active');
+    renderQuestion();
+    // Re-animate question body
+    const body = document.getElementById('questionBody');
+    body.classList.remove('fade-in');
+    void body.offsetWidth;
+    body.classList.add('fade-in');
+  }
+}
+
+function showResult() {
+  const r = currentGame.result;
+  const qs = currentGame.questions;
+
+  document.getElementById('resultSub').textContent = r.sub;
+
+  // Bento items
+  const bentoDiv = document.getElementById('bentoItems');
+  bentoDiv.innerHTML = '';
+  selectedItems.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'bento-item';
+    div.innerHTML = `
+      <div class="bento-emoji">${EMOJIS[i]}</div>
+      <div class="bento-item-info">
+        <div class="bento-item-cat">${LABELS[i]}</div>
+        <div class="bento-item-name">${item}</div>
+      </div>
+      <div class="bento-check">✓</div>
+    `;
+    bentoDiv.appendChild(div);
+  });
+
+  // Nutrition
+  const nutGrid = document.getElementById('nutritionGrid');
+  nutGrid.innerHTML = `
+    <div class="nutrition-card">
+      <div class="nutrition-value">${r.grain}<span class="nutrition-unit">份</span></div>
+      <div class="nutrition-label">全榖雜糧類<br>（主食）</div>
+    </div>
+    <div class="nutrition-card">
+      <div class="nutrition-value">${r.protein}<span class="nutrition-unit">份</span></div>
+      <div class="nutrition-label">豆魚蛋肉類</div>
+    </div>
+    <div class="nutrition-card">
+      <div class="nutrition-value">${r.veg}<span class="nutrition-unit">份</span></div>
+      <div class="nutrition-label">蔬菜類</div>
+    </div>
+  `;
+
+  showScreen('result');
+}
+</script>
+</body>
+</html>
